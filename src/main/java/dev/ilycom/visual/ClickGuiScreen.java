@@ -54,8 +54,8 @@ public final class ClickGuiScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT  ·  ЗАКРЫТЬ"), left + widthGui - 145, top + 17, MUTED);
 
         rounded(ctx, left + 9, top + 52, sideWidth - 18, heightGui - 64, 9, 0xFF0B0D13);
-        String[] names = {"Обзор", "Кристаллы", "Шляпа", "ViewModel", "Настройки"};
-        String[] icons = {"O", "C", "H", "V", "S"};
+        String[] names = {"Обзор", "Кристаллы", "Шляпа", "ViewModel", "HUD", "Настройки"};
+        String[] icons = {"O", "C", "H", "V", "H", "S"};
         for (int i = 0; i < names.length; i++) {
             int ny = top + 64 + i * 39;
             boolean selected = tab == i;
@@ -75,6 +75,7 @@ public final class ClickGuiScreen extends Screen {
         else if (tab == 1) drawCrystals(ctx, mouseX, mouseY, cx, cy, cw);
         else if (tab == 2) drawHat(ctx, mouseX, mouseY, cx, cy, cw);
         else if (tab == 3) drawViewModel(ctx, mouseX, mouseY, cx, cy, cw);
+        else if (tab == 4) drawHud(ctx, mouseX, mouseY, cx, cy, cw);
         else drawSettings(ctx, mouseX, mouseY, cx, cy, cw);
         ctx.getMatrices().pop();
         if (closing && openProgress <= 0.01f && client != null) client.setScreen(null);
@@ -166,6 +167,18 @@ public final class ClickGuiScreen extends Screen {
         }
     }
 
+    private void drawHud(DrawContext ctx, int mx, int my, int x, int y, int w) {
+        heading(ctx, x, y, "HUD и экран", "Информация на экране и освещение мира.");
+        y += 49;
+        featureCard(ctx, mx, my, x, y, w, "Координаты", "Показывать XYZ игрока в левом верхнем углу.", ModConfig.INSTANCE.showCoordinates);
+        y += 72;
+        featureCard(ctx, mx, my, x, y, w, "FPS", "Показывать текущую частоту кадров.", ModConfig.INSTANCE.showFps);
+        y += 72;
+        featureCard(ctx, mx, my, x, y, w, "Направление", "Показывать сторону света, куда ты смотришь.", ModConfig.INSTANCE.showDirection);
+        y += 72;
+        featureCard(ctx, mx, my, x, y, w, "FullBright", "Повышенная яркость без изменения ресурсов игры.", ModConfig.INSTANCE.fullBright);
+    }
+
     private void drawSettings(DrawContext ctx, int mx, int my, int x, int y, int w) {
         heading(ctx, x, y, "Настройки", "Управление конфигурацией мода.");
         y += 55;
@@ -247,7 +260,7 @@ public final class ClickGuiScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != GLFW.GLFW_MOUSE_BUTTON_1) return super.mouseClicked(mouseX, mouseY, button);
         layout();
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 6; i++) {
             int ny = top + 64 + i * 39;
             if (inside(mouseX, mouseY, left + 15, ny, sideWidth - 30, 31)) { tab = i; return true; }
         }
@@ -289,6 +302,12 @@ public final class ClickGuiScreen extends Screen {
                 else if (inside(mouseX, mouseY, bx + 34, rowStart + row * 33 + 3, 19, 23)) changeViewValue(viewHand == 0 ? c.right : c.left, row, 1);
                 else return super.mouseClicked(mouseX, mouseY, button);
             }
+        } else if (tab == 4) {
+            if (inside(mouseX, mouseY, x, y + 49, w, 64)) c.showCoordinates = !c.showCoordinates;
+            else if (inside(mouseX, mouseY, x, y + 121, w, 64)) c.showFps = !c.showFps;
+            else if (inside(mouseX, mouseY, x, y + 193, w, 64)) c.showDirection = !c.showDirection;
+            else if (inside(mouseX, mouseY, x, y + 265, w, 64)) c.fullBright = !c.fullBright;
+            else return super.mouseClicked(mouseX, mouseY, button);
         } else {
             if (inside(mouseX, mouseY, x + w - 91, y + 75, 80, 25)) c.save();
             else if (inside(mouseX, mouseY, x + w - 91, y + 150, 80, 25)) {
