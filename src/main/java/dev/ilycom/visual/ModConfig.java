@@ -12,7 +12,7 @@ public final class ModConfig {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("minecraftnewvisual.json");
     public static final ModConfig INSTANCE = load();
 
-    public boolean crystalEsp = true, crystalPlayers = true, crystalMobs = false, wallHack = true, wallHackPlayers = true, wallHackMobs = false, chinaHat = true, viewModel = false, ghostSelf = false, showCoordinates = true, showFps = true, showDirection = true, fullBright = false;
+    public boolean crystalEsp = true, crystalPlayers = true, crystalMobs = false, wallHack = true, wallHackPlayers = true, wallHackMobs = false, chinaHat = true, viewModel = false, ghostSelf = false, showCoordinates = true, showFps = true, showDirection = true, fullBright = false, keystrokes = true;
     public int crystals = 10, crystalR = 90, crystalG = 190, crystalB = 255;
     public float crystalDistance = 0.65f, crystalSize = 0.12f, crystalSpeed = 1.0f;
     public float hatRadius = 0.62f, hatHeight = 0.28f;
