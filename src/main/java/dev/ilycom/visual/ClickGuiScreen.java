@@ -37,6 +37,11 @@ public final class ClickGuiScreen extends Screen {
         if (closing) openProgress = Math.max(0.0f, openProgress - delta * 0.18f);
         int fade = (int)(185 * openProgress);
         ctx.fill(0, 0, width, height, (fade << 24));
+        ctx.getMatrices().push();
+        float menuScale = 0.94f + 0.06f * openProgress;
+        ctx.getMatrices().translate(width / 2.0f, height / 2.0f, 0);
+        ctx.getMatrices().scale(menuScale, menuScale, 1.0f);
+        ctx.getMatrices().translate(-width / 2.0f, -height / 2.0f, 0);
         rounded(ctx, left, top, widthGui, heightGui, 13, BG);
         rounded(ctx, left, top, widthGui, 42, 13, 0xFF10131B);
         ctx.fill(left, top + 30, left + widthGui, top + 42, 0xFF10131B);
@@ -69,6 +74,7 @@ public final class ClickGuiScreen extends Screen {
         else if (tab == 1) drawCrystals(ctx, mouseX, mouseY, cx, cy, cw);
         else if (tab == 2) drawHat(ctx, mouseX, mouseY, cx, cy, cw);
         else drawSettings(ctx, mouseX, mouseY, cx, cy, cw);
+        ctx.getMatrices().pop();
         if (closing && openProgress <= 0.01f && client != null) client.setScreen(null);
         super.render(ctx, mouseX, mouseY, delta);
     }
