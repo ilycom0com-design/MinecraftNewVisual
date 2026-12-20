@@ -211,19 +211,19 @@ public final class ClickGuiScreen extends Screen {
             else return super.mouseClicked(mouseX, mouseY, button);
         } else if (tab == 1) {
             if (inside(mouseX, mouseY, x, y + 49, w, 64)) c.crystalEsp = !c.crystalEsp;
-            else if (inside(mouseX, mouseY, x + 78, y + 118, 92, 22)) c.crystalPlayers = !c.crystalPlayers;
-            else if (inside(mouseX, mouseY, x + 177, y + 118, 92, 22)) c.crystalMobs = !c.crystalMobs;
-            else if (hitSetting(mouseX, mouseY, x, y + 166, w)) c.crystals = clamp(c.crystals + direction(mouseX, x, w) * 1, 1, 30);
-            else if (hitSetting(mouseX, mouseY, x, y + 215, w)) c.crystalDistance = clamp(c.crystalDistance + direction(mouseX, x, w) * 0.05f, 0.2f, 1.5f);
-            else if (hitSetting(mouseX, mouseY, x, y + 264, w)) c.crystalSize = clamp(c.crystalSize + direction(mouseX, x, w) * 0.01f, 0.025f, 0.5f);
-            else if (hitSetting(mouseX, mouseY, x, y + 313, w)) c.crystalSpeed = clamp(c.crystalSpeed + direction(mouseX, x, w) * 0.1f, 0.1f, 4.0f);
-            else if (inside(mouseX, mouseY, x + w - 187, y + 365, 175, 43)) applyPalette(mouseX, x + w - 187, c, true);
+            else if (inside(mouseX, mouseY, x + 78, y + 113, 92, 22)) c.crystalPlayers = !c.crystalPlayers;
+            else if (inside(mouseX, mouseY, x + 177, y + 113, 92, 22)) c.crystalMobs = !c.crystalMobs;
+            else if (hitSetting(mouseX, mouseY, x, y + 152, w)) c.crystals = clamp(c.crystals + direction(mouseX, x, w) * 1, 1, 30);
+            else if (hitSetting(mouseX, mouseY, x, y + 201, w)) c.crystalDistance = clamp(c.crystalDistance + direction(mouseX, x, w) * 0.05f, 0.2f, 1.5f);
+            else if (hitSetting(mouseX, mouseY, x, y + 250, w)) c.crystalSize = clamp(c.crystalSize + direction(mouseX, x, w) * 0.01f, 0.025f, 0.5f);
+            else if (hitSetting(mouseX, mouseY, x, y + 299, w)) c.crystalSpeed = clamp(c.crystalSpeed + direction(mouseX, x, w) * 0.1f, 0.1f, 4.0f);
+            else if (inside(mouseX, mouseY, x + w - 187, y + 352, 175, 43)) applyPalette(mouseX, x + w - 187, c, true);
             else return super.mouseClicked(mouseX, mouseY, button);
         } else if (tab == 2) {
             if (inside(mouseX, mouseY, x, y + 49, w, 64)) c.chinaHat = !c.chinaHat;
-            else if (hitSetting(mouseX, mouseY, x, y + 127, w)) c.hatRadius = clamp(c.hatRadius + direction(mouseX, x, w) * 0.05f, 0.15f, 1.5f);
-            else if (hitSetting(mouseX, mouseY, x, y + 182, w)) c.hatHeight = clamp(c.hatHeight + direction(mouseX, x, w) * 0.05f, 0.05f, 1.0f);
-            else if (inside(mouseX, mouseY, x + w - 187, y + 245, 175, 43)) applyPalette(mouseX, x + w - 187, c, false);
+            else if (hitSetting(mouseX, mouseY, x, y + 122, w)) c.hatRadius = clamp(c.hatRadius + direction(mouseX, x, w) * 0.05f, 0.15f, 1.5f);
+            else if (hitSetting(mouseX, mouseY, x, y + 177, w)) c.hatHeight = clamp(c.hatHeight + direction(mouseX, x, w) * 0.05f, 0.05f, 1.0f);
+            else if (inside(mouseX, mouseY, x + w - 187, y + 240, 175, 43)) applyPalette(mouseX, x + w - 187, c, false);
             else return super.mouseClicked(mouseX, mouseY, button);
         } else {
             if (inside(mouseX, mouseY, x + w - 91, y + 75, 80, 25)) c.save();
