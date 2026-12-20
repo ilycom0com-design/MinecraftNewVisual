@@ -44,7 +44,7 @@ public final class ClickGuiScreen extends Screen {
 
         rounded(ctx, left + 9, top + 52, sideWidth - 18, heightGui - 64, 9, 0xFF0B0D13);
         String[] names = {"Обзор", "Кристаллы", "Шляпа", "Настройки"};
-        String[] icons = {"⌂", "◇", "△", "⚙"};
+        String[] icons = {"O", "C", "H", "S"};
         for (int i = 0; i < names.length; i++) {
             int ny = top + 64 + i * 39;
             boolean selected = tab == i;
@@ -130,7 +130,7 @@ public final class ClickGuiScreen extends Screen {
         boolean hover = inside(mx, my, x, y, w, 64);
         rounded(ctx, x, y, w, 64, 9, hover ? PANEL_HOVER : PANEL);
         rounded(ctx, x + 11, y + 12, 29, 29, 8, enabled ? 0xFF243A56 : 0xFF292B34);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(enabled ? "✓" : "×"), x + 25, y + 22, enabled ? ACCENT : MUTED);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(enabled ? "+" : "-"), x + 25, y + 22, enabled ? ACCENT : MUTED);
         ctx.drawTextWithShadow(textRenderer, Text.literal(name), x + 50, y + 12, WHITE);
         ctx.drawTextWithShadow(textRenderer, Text.literal(desc), x + 50, y + 29, MUTED);
         rounded(ctx, x + w - 58, y + 21, 46, 21, 7, enabled ? 0xFF244B42 : 0xFF343640);
