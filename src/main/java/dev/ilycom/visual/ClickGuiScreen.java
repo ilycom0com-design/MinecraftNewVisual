@@ -88,10 +88,7 @@ public final class ClickGuiScreen extends Screen {
         y += 72;
         featureCard(ctx, mx, my, x, y, w, "China Hat", "Полупрозрачная конусная шляпа над твоим персонажем.", ModConfig.INSTANCE.chinaHat);
         y += 82;
-        rounded(ctx, x, y, w, 62, 9, 0xFF171923);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("ЕЩЁ В РАЗРАБОТКЕ"), x + 12, y + 9, ACCENT);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Ghost Self пока не подключён к рендеру."), x + 12, y + 25, MUTED);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("ViewModel уже доступен в отдельной вкладке."), x + 12, y + 39, MUTED);
+        featureCard(ctx, mx, my, x, y, w, "WallHack", "Контуры сущностей видны сквозь блоки.", ModConfig.INSTANCE.wallHack);
     }
 
     private void drawCrystals(DrawContext ctx, int mx, int my, int x, int y, int w) {
@@ -261,6 +258,7 @@ public final class ClickGuiScreen extends Screen {
         if (tab == 0) {
             if (inside(mouseX, mouseY, x, y + 49, w, 64)) c.crystalEsp = !c.crystalEsp;
             else if (inside(mouseX, mouseY, x, y + 121, w, 64)) c.chinaHat = !c.chinaHat;
+            else if (inside(mouseX, mouseY, x, y + 203, w, 64)) c.wallHack = !c.wallHack;
             else return super.mouseClicked(mouseX, mouseY, button);
         } else if (tab == 1) {
             if (inside(mouseX, mouseY, x, y + 49, w, 64)) c.crystalEsp = !c.crystalEsp;
