@@ -113,9 +113,7 @@ public final class ClickGuiScreen extends Screen {
         y += 55;
         setting(ctx, mx, my, x, y, w, "Высота", "Высота конуса над головой.", String.format("%.2f", ModConfig.INSTANCE.hatHeight), "−", "+", 5);
         y += 63;
-        rounded(ctx, x, y, w, 53, 9, 0xFF171923);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("ПОДСКАЗКА"), x + 12, y + 8, ACCENT);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Изменения сохраняются автоматически."), x + 12, y + 25, MUTED);
+        colorPalette(ctx, mx, my, x, y, w, "Цвет шляпы", ModConfig.INSTANCE.hatR, ModConfig.INSTANCE.hatG, ModConfig.INSTANCE.hatB);
     }
 
     private void drawSettings(DrawContext ctx, int mx, int my, int x, int y, int w) {
