@@ -6,6 +6,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.*;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
@@ -27,9 +28,12 @@ public final class VisualRenderer {
         RenderSystem.disableDepthTest();
         RenderSystem.setShader( net.minecraft.client.gl.ShaderProgramKeys.POSITION_COLOR );
         if (cfg.crystalEsp) {
-            for (PlayerEntity target : client.world.getPlayers()) {
+            for (var entity : client.world.getEntities()) {
+                if (!(entity instanceof LivingEntity target)) continue;
                 if (target == client.player || target.isRemoved() || !target.isAlive()) continue;
                 if (client.player.squaredDistanceTo(target) > 64 * 64) continue;
+                if (target instanceof PlayerEntity && !cfg.crystalPlayers) continue;
+                if (!(target instanceof PlayerEntity) && !cfg.crystalMobs) continue;
                 drawSwarm(matrices, target, cfg);
             }
         }
@@ -41,7 +45,7 @@ public final class VisualRenderer {
         matrices.pop();
     }
 
-    private static void drawSwarm(MatrixStack matrices, PlayerEntity player, ModConfig c) {
+    private static void drawSwarm(MatrixStack matrices, LivingEntity player, ModConfig c) {
         double time = (System.currentTimeMillis() % 100000L) / 1000.0;
         Vec3d p = player.getPos();
         int count = MathHelper.clamp(c.crystals, 1, 30);
@@ -78,7 +82,7 @@ public final class VisualRenderer {
         for (int[] edge : edges) {
             for (int idx : edge) {
                 float[] a = v[idx];
-                lines.vertex(m, cx+a[0], cy+a[1], cz+a[2]).color(220,245,255,230);
+                lines.vertex(m, cx+a[0], cy+a[1], cz+a[2]).color(r,g,b,235);
             }
         }
         BufferRenderer.drawWithGlobalProgram(lines.end());
