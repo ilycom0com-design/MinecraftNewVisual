@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "minecraftnewvisual",
+  "version": "${version}",
+  "name": "Minecraft New Visual",
+  "description": "Client-side visual customization mod for Minecraft 1.21.4.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.ilycom.visual.VisualClient"] },
+  "mixins": ["minecraftnewvisual.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": ">=0.119.4"
+  }
+}
