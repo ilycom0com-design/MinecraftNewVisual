@@ -37,12 +37,47 @@ public final class VisualRenderer {
                 drawSwarm(matrices, target, cfg);
             }
         }
+        if (cfg.wallHack) {
+            for (var entity : client.world.getEntities()) {
+                if (!(entity instanceof LivingEntity target)) continue;
+                if (target == client.player || target.isRemoved() || !target.isAlive()) continue;
+                if (client.player.squaredDistanceTo(target) > 96 * 96) continue;
+                boolean isPlayer = target instanceof PlayerEntity;
+                if (isPlayer && !cfg.wallHackPlayers) continue;
+                if (!isPlayer && !cfg.wallHackMobs) continue;
+                drawWallBox(matrices, target, isPlayer ? 80 : 255, isPlayer ? 190 : 150, isPlayer ? 255 : 70);
+            }
+        }
         if (cfg.chinaHat) {
             drawHat(matrices, client.player, cfg);
         }
         RenderSystem.enableDepthTest();
         RenderSystem.disableBlend();
         matrices.pop();
+    }
+
+    private static void drawWallBox(MatrixStack matrices, LivingEntity entity, int red, int green, int blue) {
+        net.minecraft.util.math.Box box = entity.getBoundingBox().expand(0.025);
+        double x1 = box.minX, y1 = box.minY, z1 = box.minZ;
+        double x2 = box.maxX, y2 = box.maxY, z2 = box.maxZ;
+        double[][] corners = {
+            {x1,y1,z1},{x2,y1,z1},{x2,y1,z2},{x1,y1,z2},
+            {x1,y2,z1},{x2,y2,z1},{x2,y2,z2},{x1,y2,z2}
+        };
+        int[][] edges = {
+            {0,1},{1,2},{2,3},{3,0},
+            {4,5},{5,6},{6,7},{7,4},
+            {0,4},{1,5},{2,6},{3,7}
+        };
+        Matrix4f matrix = matrices.peek().getPositionMatrix();
+        BufferBuilder builder = Tessellator.getInstance().begin(VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.POSITION_COLOR);
+        for (int[] edge : edges) {
+            for (int index : edge) {
+                double[] p = corners[index];
+                builder.vertex(matrix, (float)p[0], (float)p[1], (float)p[2]).color(red, green, blue, 245);
+            }
+        }
+        BufferRenderer.drawWithGlobalProgram(builder.end());
     }
 
     private static void drawSwarm(MatrixStack matrices, LivingEntity player, ModConfig c) {
