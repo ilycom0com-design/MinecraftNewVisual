@@ -177,6 +177,8 @@ public final class ClickGuiScreen extends Screen {
         featureCard(ctx, mx, my, x, y, w, "Направление", "Показывать сторону света, куда ты смотришь.", ModConfig.INSTANCE.showDirection);
         y += 72;
         featureCard(ctx, mx, my, x, y, w, "FullBright", "Повышенная яркость без изменения ресурсов игры.", ModConfig.INSTANCE.fullBright);
+        y += 72;
+        featureCard(ctx, mx, my, x, y, w, "Keystrokes", "Показывает нажатия WASD и кнопок мыши.", ModConfig.INSTANCE.keystrokes);
     }
 
     private void drawSettings(DrawContext ctx, int mx, int my, int x, int y, int w) {
@@ -307,6 +309,7 @@ public final class ClickGuiScreen extends Screen {
             else if (inside(mouseX, mouseY, x, y + 121, w, 64)) c.showFps = !c.showFps;
             else if (inside(mouseX, mouseY, x, y + 193, w, 64)) c.showDirection = !c.showDirection;
             else if (inside(mouseX, mouseY, x, y + 265, w, 64)) c.fullBright = !c.fullBright;
+            else if (inside(mouseX, mouseY, x, y + 337, w, 64)) c.keystrokes = !c.keystrokes;
             else return super.mouseClicked(mouseX, mouseY, button);
         } else {
             if (inside(mouseX, mouseY, x + w - 91, y + 75, 80, 25)) c.save();
