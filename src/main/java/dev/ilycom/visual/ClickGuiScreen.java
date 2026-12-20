@@ -59,7 +59,7 @@ public final class ClickGuiScreen extends Screen {
 
         int cx = left + sideWidth + 20;
         int cw = widthGui - sideWidth - 40;
-        int cy = top + 58;
+        int cy = top + 53;
         if (tab == 0) drawOverview(ctx, mouseX, mouseY, cx, cy, cw);
         else if (tab == 1) drawCrystals(ctx, mouseX, mouseY, cx, cy, cw);
         else if (tab == 2) drawHat(ctx, mouseX, mouseY, cx, cy, cw);
@@ -190,7 +190,7 @@ public final class ClickGuiScreen extends Screen {
             else return super.mouseClicked(mouseX, mouseY, button);
         } else {
             if (inside(mouseX, mouseY, x + w - 91, y + 75, 80, 25)) c.save();
-            else if (inside(mouseX, mouseY, x + w - 91, y + 160, 80, 25)) {
+            else if (inside(mouseX, mouseY, x + w - 91, y + 150, 80, 25)) {
                 ModConfig defaults = new ModConfig();
                 c.crystals = defaults.crystals; c.crystalDistance = defaults.crystalDistance;
                 c.crystalSize = defaults.crystalSize; c.crystalSpeed = defaults.crystalSpeed;
