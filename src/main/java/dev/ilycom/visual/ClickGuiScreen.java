@@ -14,6 +14,7 @@ public final class ClickGuiScreen extends Screen {
     private static final int WHITE = 0xFFF2F4FA;
     private static final int ACCENT = 0xFF78A9FF;
     private int tab = 0;
+    private int viewHand = 0;
     private int left, top, widthGui, heightGui;
     private int sideWidth = 142;
     private float openProgress = 0.0f;
@@ -53,8 +54,8 @@ public final class ClickGuiScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT  ·  ЗАКРЫТЬ"), left + widthGui - 145, top + 17, MUTED);
 
         rounded(ctx, left + 9, top + 52, sideWidth - 18, heightGui - 64, 9, 0xFF0B0D13);
-        String[] names = {"Обзор", "Кристаллы", "Шляпа", "Настройки"};
-        String[] icons = {"O", "C", "H", "S"};
+        String[] names = {"Обзор", "Кристаллы", "Шляпа", "ViewModel", "Настройки"};
+        String[] icons = {"O", "C", "H", "V", "S"};
         for (int i = 0; i < names.length; i++) {
             int ny = top + 64 + i * 39;
             boolean selected = tab == i;
@@ -73,6 +74,7 @@ public final class ClickGuiScreen extends Screen {
         if (tab == 0) drawOverview(ctx, mouseX, mouseY, cx, cy, cw);
         else if (tab == 1) drawCrystals(ctx, mouseX, mouseY, cx, cy, cw);
         else if (tab == 2) drawHat(ctx, mouseX, mouseY, cx, cy, cw);
+        else if (tab == 3) drawViewModel(ctx, mouseX, mouseY, cx, cy, cw);
         else drawSettings(ctx, mouseX, mouseY, cx, cy, cw);
         ctx.getMatrices().pop();
         if (closing && openProgress <= 0.01f && client != null) client.setScreen(null);
@@ -88,8 +90,8 @@ public final class ClickGuiScreen extends Screen {
         y += 82;
         rounded(ctx, x, y, w, 62, 9, 0xFF171923);
         ctx.drawTextWithShadow(textRenderer, Text.literal("ЕЩЁ В РАЗРАБОТКЕ"), x + 12, y + 9, ACCENT);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("ViewModel и Ghost Self пока не подключены к рендеру."), x + 12, y + 25, MUTED);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Они не включаются, чтобы не создавать видимость работы."), x + 12, y + 39, MUTED);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Ghost Self пока не подключён к рендеру."), x + 12, y + 25, MUTED);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("ViewModel уже доступен в отдельной вкладке."), x + 12, y + 39, MUTED);
     }
 
     private void drawCrystals(DrawContext ctx, int mx, int my, int x, int y, int w) {
@@ -120,6 +122,51 @@ public final class ClickGuiScreen extends Screen {
         setting(ctx, mx, my, x, y, w, "Высота", "Высота конуса над головой.", String.format("%.2f", ModConfig.INSTANCE.hatHeight), "−", "+", 5);
         y += 63;
         colorPalette(ctx, mx, my, x, y, w, "Цвет шляпы", ModConfig.INSTANCE.hatR, ModConfig.INSTANCE.hatG, ModConfig.INSTANCE.hatB);
+    }
+
+
+    private void drawViewModel(DrawContext ctx, int mx, int my, int x, int y, int w) {
+        heading(ctx, x, y, "ViewModel", "Настрой положение предмета и руки в первом лице.");
+        y += 42;
+        featureCard(ctx, mx, my, x, y, w, "ViewModel", "Включает пользовательские трансформации рук.", ModConfig.INSTANCE.viewModel);
+        y += 70;
+        rounded(ctx, x, y, w, 30, 8, PANEL);
+        int half = (w - 12) / 2;
+        rounded(ctx, x + 4, y + 4, half, 22, 6, viewHand == 0 ? 0xFF34517B : 0xFF252A35);
+        rounded(ctx, x + 8 + half, y + 4, half, 22, 6, viewHand == 1 ? 0xFF34517B : 0xFF252A35);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("ОСНОВНАЯ РУКА"), x + 4 + half / 2, y + 11, WHITE);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("ВТОРАЯ РУКА"), x + 8 + half + half / 2, y + 11, WHITE);
+        y += 36;
+        ModConfig.HandSettings hand = viewHand == 0 ? ModConfig.INSTANCE.right : ModConfig.INSTANCE.left;
+        String[] labels = {"Смещение X", "Смещение Y", "Смещение Z", "Масштаб", "Поворот X", "Поворот Y", "Поворот Z"};
+        float[] values = {hand.x, hand.y, hand.z, hand.scale, hand.rotX, hand.rotY, hand.rotZ};
+        for (int i = 0; i < labels.length; i++) {
+            viewSetting(ctx, mx, my, x, y, w, labels[i], values[i], i);
+            y += 33;
+        }
+    }
+
+    private void viewSetting(DrawContext ctx, int mx, int my, int x, int y, int w, String label, float value, int id) {
+        rounded(ctx, x, y, w, 29, 7, PANEL);
+        ctx.drawTextWithShadow(textRenderer, Text.literal(label), x + 9, y + 10, WHITE);
+        String shown = id == 3 ? String.format("%.2f", value) : String.format("%.1f", value);
+        int bx = x + w - 53;
+        smallButton(ctx, mx, my, bx, y + 3, 19, "-");
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(shown), bx + 31, y + 10, ACCENT);
+        smallButton(ctx, mx, my, bx + 34, y + 3, 19, "+");
+    }
+
+    private void changeViewValue(ModConfig.HandSettings h, int id, int direction) {
+        float step = id == 3 ? 0.05f : (id <= 2 ? 0.025f : 5.0f);
+        switch (id) {
+            case 0 -> h.x = clamp(h.x + direction * step, -1.5f, 1.5f);
+            case 1 -> h.y = clamp(h.y + direction * step, -1.5f, 1.5f);
+            case 2 -> h.z = clamp(h.z + direction * step, -1.5f, 1.5f);
+            case 3 -> h.scale = clamp(h.scale + direction * step, 0.1f, 2.5f);
+            case 4 -> h.rotX = clamp(h.rotX + direction * step, -180f, 180f);
+            case 5 -> h.rotY = clamp(h.rotY + direction * step, -180f, 180f);
+            case 6 -> h.rotZ = clamp(h.rotZ + direction * step, -180f, 180f);
+        }
     }
 
     private void drawSettings(DrawContext ctx, int mx, int my, int x, int y, int w) {
@@ -203,7 +250,7 @@ public final class ClickGuiScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != GLFW.GLFW_MOUSE_BUTTON_1) return super.mouseClicked(mouseX, mouseY, button);
         layout();
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 5; i++) {
             int ny = top + 64 + i * 39;
             if (inside(mouseX, mouseY, left + 15, ny, sideWidth - 30, 31)) { tab = i; return true; }
         }
@@ -231,6 +278,19 @@ public final class ClickGuiScreen extends Screen {
             else if (hitSetting(mouseX, mouseY, x, y + 177, w)) c.hatHeight = clamp(c.hatHeight + direction(mouseX, x, w) * 0.05f, 0.05f, 1.0f);
             else if (inside(mouseX, mouseY, x + w - 187, y + 240, 175, 43)) applyPalette(mouseX, x + w - 187, c, false);
             else return super.mouseClicked(mouseX, mouseY, button);
+        } else if (tab == 3) {
+            if (inside(mouseX, mouseY, x, y + 37, w, 64)) c.viewModel = !c.viewModel;
+            else if (inside(mouseX, mouseY, x + 4, y + 107, (w - 12) / 2, 30)) viewHand = 0;
+            else if (inside(mouseX, mouseY, x + 8 + (w - 12) / 2, y + 107, (w - 12) / 2, 30)) viewHand = 1;
+            else {
+                int rowStart = y + 143;
+                int row = (int)((mouseY - rowStart) / 33);
+                if (row < 0 || row > 6 || mouseY > rowStart + 29 + row * 33) return super.mouseClicked(mouseX, mouseY, button);
+                int bx = x + w - 53;
+                if (inside(mouseX, mouseY, bx, rowStart + row * 33 + 3, 19, 23)) changeViewValue(viewHand == 0 ? c.right : c.left, row, -1);
+                else if (inside(mouseX, mouseY, bx + 34, rowStart + row * 33 + 3, 19, 23)) changeViewValue(viewHand == 0 ? c.right : c.left, row, 1);
+                else return super.mouseClicked(mouseX, mouseY, button);
+            }
         } else {
             if (inside(mouseX, mouseY, x + w - 91, y + 75, 80, 25)) c.save();
             else if (inside(mouseX, mouseY, x + w - 91, y + 150, 80, 25)) {
