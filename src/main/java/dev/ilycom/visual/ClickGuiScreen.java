@@ -15,15 +15,17 @@ public final class ClickGuiScreen extends Screen {
     private static final int ACCENT = 0xFF78A9FF;
     private int tab = 0;
     private int left, top, widthGui, heightGui;
-    private int sideWidth = 132;
+    private int sideWidth = 142;
+    private float openProgress = 0.0f;
+    private boolean closing = false;
 
     public ClickGuiScreen() {
         super(Text.literal("Minecraft New Visual"));
     }
 
     private void layout() {
-        widthGui = Math.min(570, width - 24);
-        heightGui = Math.min(370, height - 24);
+        widthGui = Math.min(650, width - 24);
+        heightGui = Math.min(460, height - 24);
         left = (width - widthGui) / 2;
         top = (height - heightGui) / 2;
     }
@@ -31,7 +33,10 @@ public final class ClickGuiScreen extends Screen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         layout();
-        ctx.fill(0, 0, width, height, 0xB9000000);
+        openProgress = Math.min(1.0f, openProgress + delta * 0.12f);
+        if (closing) openProgress = Math.max(0.0f, openProgress - delta * 0.18f);
+        int fade = (int)(185 * openProgress);
+        ctx.fill(0, 0, width, height, (fade << 24));
         rounded(ctx, left, top, widthGui, heightGui, 13, BG);
         rounded(ctx, left, top, widthGui, 42, 13, 0xFF10131B);
         ctx.fill(left, top + 30, left + widthGui, top + 42, 0xFF10131B);
@@ -64,6 +69,7 @@ public final class ClickGuiScreen extends Screen {
         else if (tab == 1) drawCrystals(ctx, mouseX, mouseY, cx, cy, cw);
         else if (tab == 2) drawHat(ctx, mouseX, mouseY, cx, cy, cw);
         else drawSettings(ctx, mouseX, mouseY, cx, cy, cw);
+        if (closing && openProgress <= 0.01f && client != null) client.setScreen(null);
         super.render(ctx, mouseX, mouseY, delta);
     }
 
@@ -81,7 +87,7 @@ public final class ClickGuiScreen extends Screen {
     }
 
     private void drawCrystals(DrawContext ctx, int mx, int my, int x, int y, int w) {
-        heading(ctx, x, y, "Crystal ESP", "Настрой внешний вид кристаллов возле игроков.");
+        heading(ctx, x, y, "Crystal ESP", "Настрой цвет и цели, вокруг которых появляются кристаллы.");
         y += 49;
         featureCard(ctx, mx, my, x, y, w, "Отображение кристаллов", "Включает или выключает эффект вокруг остальных игроков.", ModConfig.INSTANCE.crystalEsp);
         y += 78;
@@ -92,10 +98,12 @@ public final class ClickGuiScreen extends Screen {
         setting(ctx, mx, my, x, y, w, "Размер", "Насколько крупными выглядят кристаллы.", String.format("%.2f", ModConfig.INSTANCE.crystalSize), "−", "+", 2);
         y += 49;
         setting(ctx, mx, my, x, y, w, "Скорость вращения", "Меняет скорость движения кристаллов.", String.format("%.1f", ModConfig.INSTANCE.crystalSpeed), "−", "+", 3);
+        y += 53;
+        colorPalette(ctx, mx, my, x, y, w, "Цвет кристаллов", ModConfig.INSTANCE.crystalR, ModConfig.INSTANCE.crystalG, ModConfig.INSTANCE.crystalB);
     }
 
     private void drawHat(DrawContext ctx, int mx, int my, int x, int y, int w) {
-        heading(ctx, x, y, "China Hat", "Настрой конус над головой своего персонажа.");
+        heading(ctx, x, y, "China Hat", "Настрой размер, высоту и цвет своей шляпы.");
         y += 49;
         featureCard(ctx, mx, my, x, y, w, "Отображение шляпы", "Показывает или скрывает декоративный конус над тобой.", ModConfig.INSTANCE.chinaHat);
         y += 78;
