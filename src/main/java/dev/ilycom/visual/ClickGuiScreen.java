@@ -90,7 +90,9 @@ public final class ClickGuiScreen extends Screen {
         heading(ctx, x, y, "Crystal ESP", "Настрой цвет и цели, вокруг которых появляются кристаллы.");
         y += 49;
         featureCard(ctx, mx, my, x, y, w, "Отображение кристаллов", "Включает или выключает эффект вокруг остальных игроков.", ModConfig.INSTANCE.crystalEsp);
-        y += 78;
+        y += 69;
+        targetCard(ctx, mx, my, x, y, w);
+        y += 39;
         setting(ctx, mx, my, x, y, w, "Количество", "Сколько кристаллов вращается вокруг цели.", ModConfig.INSTANCE.crystals + "", "−", "+", 0);
         y += 49;
         setting(ctx, mx, my, x, y, w, "Радиус орбиты", "Расстояние кристаллов от игрока.", String.format("%.2f", ModConfig.INSTANCE.crystalDistance), "−", "+", 1);
@@ -155,6 +157,31 @@ public final class ClickGuiScreen extends Screen {
         smallButton(ctx, mx, my, bx + 49, y + 9, 19, "+");
     }
 
+
+    private void targetCard(DrawContext ctx, int mx, int my, int x, int y, int w) {
+        rounded(ctx, x, y, w, 32, 8, PANEL);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("ЦЕЛИ"), x + 9, y + 11, MUTED);
+        int px = x + 78;
+        rounded(ctx, px, y + 5, 92, 22, 6, ModConfig.INSTANCE.crystalPlayers ? 0xFF244B42 : 0xFF252A35);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("ИГРОКИ"), px + 46, y + 12, WHITE);
+        rounded(ctx, px + 99, y + 5, 92, 22, 6, ModConfig.INSTANCE.crystalMobs ? 0xFF244B42 : 0xFF252A35);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("МОБЫ"), px + 145, y + 12, WHITE);
+    }
+
+    private void colorPalette(DrawContext ctx, int mx, int my, int x, int y, int w, String label, int r, int g, int b) {
+        rounded(ctx, x, y, w, 43, 8, PANEL);
+        ctx.drawTextWithShadow(textRenderer, Text.literal(label), x + 10, y + 15, WHITE);
+        int[] colors = {0xFF55AAFF, 0xFFFF5555, 0xFF55FF77, 0xFFFF55FF, 0xFFFFFF55, 0xFFFFFFFF, 0xFF222222};
+        int start = x + w - 7 * 25 - 12;
+        for (int i = 0; i < colors.length; i++) {
+            int sx = start + i * 25;
+            rounded(ctx, sx, y + 10, 19, 22, 6, colors[i]);
+            if (((colors[i] >> 16) & 255) == r && ((colors[i] >> 8) & 255) == g && (colors[i] & 255) == b) {
+                ctx.fill(sx + 7, y + 18, sx + 12, y + 23, 0xFFFFFFFF);
+            }
+        }
+    }
+
     private void actionCard(DrawContext ctx, int mx, int my, int x, int y, int w, String title, String desc, String button, int id) {
         rounded(ctx, x, y, w, 65, 9, PANEL);
         ctx.drawTextWithShadow(textRenderer, Text.literal(title), x + 11, y + 11, WHITE);
@@ -186,16 +213,20 @@ public final class ClickGuiScreen extends Screen {
             else return super.mouseClicked(mouseX, mouseY, button);
         } else if (tab == 1) {
             if (inside(mouseX, mouseY, x, y + 49, w, 64)) c.crystalEsp = !c.crystalEsp;
-            else if (hitSetting(mouseX, mouseY, x, y + 127, w)) c.crystals = clamp(c.crystals + direction(mouseX, x, w) * 1, 1, 30);
-            else if (hitSetting(mouseX, mouseY, x, y + 176, w)) c.crystalDistance = clamp(c.crystalDistance + direction(mouseX, x, w) * 0.05f, 0.2f, 1.5f);
-            else if (hitSetting(mouseX, mouseY, x, y + 225, w)) c.crystalSize = clamp(c.crystalSize + direction(mouseX, x, w) * 0.01f, 0.025f, 0.5f);
-            else if (hitSetting(mouseX, mouseY, x, y + 274, w)) c.crystalSpeed = clamp(c.crystalSpeed + direction(mouseX, x, w) * 0.1f, 0.1f, 4.0f);
+            else if (inside(mouseX, mouseY, x + 78, y + 118, 92, 22)) c.crystalPlayers = !c.crystalPlayers;
+            else if (inside(mouseX, mouseY, x + 177, y + 118, 92, 22)) c.crystalMobs = !c.crystalMobs;
+            else if (hitSetting(mouseX, mouseY, x, y + 166, w)) c.crystals = clamp(c.crystals + direction(mouseX, x, w) * 1, 1, 30);
+            else if (hitSetting(mouseX, mouseY, x, y + 215, w)) c.crystalDistance = clamp(c.crystalDistance + direction(mouseX, x, w) * 0.05f, 0.2f, 1.5f);
+            else if (hitSetting(mouseX, mouseY, x, y + 264, w)) c.crystalSize = clamp(c.crystalSize + direction(mouseX, x, w) * 0.01f, 0.025f, 0.5f);
+            else if (hitSetting(mouseX, mouseY, x, y + 313, w)) c.crystalSpeed = clamp(c.crystalSpeed + direction(mouseX, x, w) * 0.1f, 0.1f, 4.0f);
             else return super.mouseClicked(mouseX, mouseY, button);
         } else if (tab == 2) {
             if (inside(mouseX, mouseY, x, y + 49, w, 64)) c.chinaHat = !c.chinaHat;
             else if (hitSetting(mouseX, mouseY, x, y + 127, w)) c.hatRadius = clamp(c.hatRadius + direction(mouseX, x, w) * 0.05f, 0.15f, 1.5f);
             else if (hitSetting(mouseX, mouseY, x, y + 182, w)) c.hatHeight = clamp(c.hatHeight + direction(mouseX, x, w) * 0.05f, 0.05f, 1.0f);
+            else if (inside(mouseX, mouseY, x + w - 187, y + 245, 175, 43)) applyPalette(mouseX, x + w - 187, c, false);
             else return super.mouseClicked(mouseX, mouseY, button);
+                    else if (inside(mouseX, mouseY, x + w - 187, y + 360, 175, 43)) applyPalette(mouseX, x + w - 187, c, true);
         } else {
             if (inside(mouseX, mouseY, x + w - 91, y + 75, 80, 25)) c.save();
             else if (inside(mouseX, mouseY, x + w - 91, y + 150, 80, 25)) {
@@ -208,6 +239,15 @@ public final class ClickGuiScreen extends Screen {
         }
         c.save();
         return true;
+    }
+
+    private void applyPalette(double mouseX, int start, ModConfig c, boolean crystal) {
+        int index = Math.max(0, Math.min(6, (int)((mouseX - start) / 25)));
+        int[] colors = {0xFF55AAFF, 0xFFFF5555, 0xFF55FF77, 0xFFFF55FF, 0xFFFFFF55, 0xFFFFFFFF, 0xFF222222};
+        int color = colors[index];
+        int r = (color >> 16) & 255, g = (color >> 8) & 255, b = color & 255;
+        if (crystal) { c.crystalR = r; c.crystalG = g; c.crystalB = b; }
+        else { c.hatR = r; c.hatG = g; c.hatB = b; }
     }
 
     private boolean hitSetting(double mx, double my, int x, int y, int w) {
@@ -238,11 +278,14 @@ public final class ClickGuiScreen extends Screen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) {
-            close();
+            closing = true;
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
+
+    @Override
+    public void close() { closing = true; }
 
     @Override
     public boolean shouldPause() { return false; }
